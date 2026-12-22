@@ -9,7 +9,7 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: subosito/flutter-action@v2
         with: {channel: stable}
-      - run: mkdir -p assets && cp b*.jpg logo.png assets/
+      - run: mkdir -p assets && cp b*.jpg assets/ && cp logo*.png assets/logo.png
       - run: flutter create --org com.rs --project-name rs_book --platforms=android .
       - run: flutter pub add shared_preferences dev:flutter_launcher_icons
       - run: |
