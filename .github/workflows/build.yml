@@ -9,8 +9,14 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: subosito/flutter-action@v2
         with: {channel: stable}
+      - run: mkdir -p assets && cp b*.jpg logo.png assets/
       - run: flutter create --org com.rs --project-name rs_book --platforms=android .
-      - run: flutter pub add shared_preferences
+      - run: flutter pub add shared_preferences dev:flutter_launcher_icons
+      - run: |
+          sed -i 's/^flutter:$/flutter:\n  assets:\n    - assets\//' pubspec.yaml
+          sed -i 's/android:label="rs_book"/android:label="RS Book"/' android/app/src/main/AndroidManifest.xml
+          printf 'flutter_launcher_icons:\n  android: true\n  image_path: assets/logo.png\n' > flutter_launcher_icons.yaml
+          dart run flutter_launcher_icons
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
