@@ -9,7 +9,24 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: subosito/flutter-action@v2
         with: {channel: stable}
-      - run: mkdir -p assets && cp b*.jpg assets/ && cp logo*.png assets/logo.png
+      - run: mkdir -p assets && cp b*.jpg assets/ && cp logo*.png assets/logo.png && cp rs_book*.webp assets/b11.webp
+      - run: |
+          python3 - <<'EOF'
+          import re, json, glob
+          books = {}
+          for f in sorted(glob.glob('books/*')):
+              m = re.search(r'book(\d+)', f)
+              if not m: continue
+              text = open(f, encoding='utf-8').read()
+              for c in re.split(r'Chapter\(\s*(?=\d)', text)[1:]:
+                  s = re.findall(r'"((?:[^"\\]|\\.)*)"', c)
+                  if len(s) < 9: continue
+                  n = int(re.match(r'\d+', c).group())
+                  books.setdefault(m.group(1), {})[n] = [n] + [x.replace('\\n', '\n').replace('\\"', '"') for x in s[:9]]
+          out = {b: [d[n] for n in sorted(d)] for b, d in books.items()}
+          json.dump(out, open('assets/books.json', 'w', encoding='utf-8'), ensure_ascii=False)
+          for b in sorted(out, key=int): print('book', b, ':', len(out[b]))
+          EOF
       - run: flutter create --org com.rs --project-name rs_book --platforms=android .
       - run: flutter pub add shared_preferences dev:flutter_launcher_icons
       - run: |
